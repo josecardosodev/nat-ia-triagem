@@ -16,6 +16,8 @@ venv/
 # Testes e arquivos de desenvolvimento não vão para produção
 tests/
 requirements-dev.txt
+db/
+deploy/
 
 # Editores / SO
 .vscode/

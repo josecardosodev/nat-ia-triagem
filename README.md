@@ -109,6 +109,13 @@ docker compose up --build
 A imagem roda com usuário sem privilégios de administrador, não inclui o `.env`
 nem os testes e tem healthcheck na rota `/`.
 
+O Compose cria também um banco de demonstração com 5 chamados fictícios (`db/init.sql`).
+
+### Na nuvem (AWS)
+
+Passo a passo para subir a API e o banco numa máquina EC2 com Docker Compose, usando só o
+Free plan da AWS: [deploy/aws/README.md](deploy/aws/README.md).
+
 Para validar a integração com o Claude usando chamados de exemplo (usa a API real):
 
 ```bash
@@ -151,6 +158,8 @@ A cada push na `main` e a cada pull request, o GitHub Actions roda:
 ├── tests/                   # pytest (IA e banco simulados)
 ├── Dockerfile               # imagem da API
 ├── docker-compose.yml       # API + PostgreSQL local
+├── db/init.sql              # tabela e chamados de demonstração
+├── deploy/aws/              # guia e script de deploy na AWS (EC2)
 └── .github/workflows/       # CI: lint, testes e build da imagem Docker
 ```
 
