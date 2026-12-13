@@ -1,0 +1,24 @@
+# Credenciais nunca entram na imagem
+.env
+
+# Git e CI
+.git/
+.github/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Testes e arquivos de desenvolvimento não vão para produção
+tests/
+requirements-dev.txt
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
