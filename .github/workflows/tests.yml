@@ -28,3 +28,28 @@ jobs:
 
       - name: Testes (pytest)
         run: pytest -v
+
+  docker:
+    # Só roda se lint e testes passarem
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build da imagem Docker
+        run: docker build -t nat-ia-triagem:ci .
+
+      - name: Teste de fumaça (container no ar e respondendo)
+        run: |
+          docker run -d --name api -p 8000:8000 nat-ia-triagem:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8000/; then
+              echo; echo "API respondeu dentro do container"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "A API não respondeu a tempo"
+          docker logs api
+          exit 1

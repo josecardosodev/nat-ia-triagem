@@ -3,6 +3,7 @@
 [![tests](https://github.com/josecardosodev/nat-ia-triagem/actions/workflows/tests.yml/badge.svg)](https://github.com/josecardosodev/nat-ia-triagem/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)
+![Docker](https://img.shields.io/badge/Docker-pronto-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 API REST que usa **IA generativa (Claude, da Anthropic)** para fazer a triagem
@@ -58,7 +59,9 @@ curl -X POST http://localhost:8000/classificar \
 | IA generativa | Anthropic SDK (Claude) |
 | Banco de dados | PostgreSQL (psycopg2) |
 | Configuração | python-dotenv (variáveis de ambiente) |
-| Qualidade | pytest, ruff, GitHub Actions |
+| Qualidade | pytest, ruff |
+| Containers | Docker, Docker Compose |
+| CI | GitHub Actions: lint, testes e build da imagem Docker |
 
 ## 🔒 Destaques técnicos
 
@@ -90,6 +93,29 @@ uvicorn main:app --reload --port 8000
 
 Documentação interativa (Swagger): <http://localhost:8000/docs>
 
+### Com Docker
+
+```bash
+cp .env.example .env             # edite com sua chave da Anthropic e a senha do banco
+
+# Só a API (usando um PostgreSQL que você já tem)
+docker build -t nat-ia-triagem .
+docker run --env-file .env -p 8000:8000 nat-ia-triagem
+
+# API + PostgreSQL local, num comando só
+docker compose up --build
+```
+
+A imagem roda com usuário sem privilégios de administrador, não inclui o `.env`
+nem os testes e tem healthcheck na rota `/`.
+
+O Compose cria também um banco de demonstração com 5 chamados fictícios (`db/init.sql`).
+
+### Na nuvem (AWS)
+
+Passo a passo para subir a API e o banco numa máquina EC2 com Docker Compose, usando só o
+Free plan da AWS: [deploy/aws/README.md](deploy/aws/README.md).
+
 Para validar a integração com o Claude usando chamados de exemplo (usa a API real):
 
 ```bash
@@ -103,6 +129,14 @@ pip install -r requirements-dev.txt
 pytest -v
 ruff check .
 ```
+
+## 🔄 Integração contínua (CI)
+
+A cada push na `main` e a cada pull request, o GitHub Actions roda:
+
+1. **Lint** com ruff e **testes** com pytest, em Python 3.11 e 3.12.
+2. Se passarem, **build da imagem Docker** e um **teste de fumaça**: sobe o
+   container e confere se a API responde.
 
 ## 📡 Endpoints
 
@@ -122,14 +156,18 @@ ruff check .
 ├── scripts/
 │   └── classificar_exemplos.py
 ├── tests/                   # pytest (IA e banco simulados)
-└── .github/workflows/       # CI: lint + testes em Python 3.11 e 3.12
+├── Dockerfile               # imagem da API
+├── docker-compose.yml       # API + PostgreSQL local
+├── db/init.sql              # tabela e chamados de demonstração
+├── deploy/aws/              # guia e script de deploy na AWS (EC2)
+└── .github/workflows/       # CI: lint, testes e build da imagem Docker
 ```
 
 ## 🗺️ Próximos passos
 
 - [ ] Autenticação na API (token) antes de expor em rede
 - [ ] Endpoint para classificar chamados em lote
-- [ ] Dockerfile para facilitar o deploy
+- [x] Dockerfile e Docker Compose para facilitar o deploy
 - [ ] Métricas de acerto comparando a sugestão da IA com a classificação final do analista
 
 ## 👨‍💻 Autor
